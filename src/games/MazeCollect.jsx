@@ -145,10 +145,46 @@ export default function MazeCollect({ onBack }) {
               })}
             </div>
           </div>
-          <div className="flex gap-2 justify-center mt-4 sm:hidden">
-            {[['↑',0,-1],['←',-1,0],['→',1,0],['↓',0,1]].map(([l,dx,dy]) => (
-              <button key={l} className="w-12 h-12 glass rounded-xl text-lg" onTouchStart={() => move(dx,dy)} onClick={() => move(dx,dy)}>{l}</button>
-            ))}
+          <div className="flex flex-col items-center mt-6 select-none sm:hidden">
+            <div className="grid grid-cols-3 gap-2 w-44">
+              <div />
+              <button
+                className="w-12 h-12 glass rounded-xl flex items-center justify-center text-xl font-bold bg-white/5 active:bg-white/20 active:scale-95 transition-all shadow-[0_0_15px_rgba(255,255,255,0.05)]"
+                onTouchStart={(e) => { e.preventDefault(); move(0, -1) }}
+                onClick={() => move(0, -1)}
+              >
+                ▲
+              </button>
+              <div />
+
+              <button
+                className="w-12 h-12 glass rounded-xl flex items-center justify-center text-xl font-bold bg-white/5 active:bg-white/20 active:scale-95 transition-all shadow-[0_0_15px_rgba(255,255,255,0.05)]"
+                onTouchStart={(e) => { e.preventDefault(); move(-1, 0) }}
+                onClick={() => move(-1, 0)}
+              >
+                ◀
+              </button>
+              <div className="w-12 h-12 flex items-center justify-center text-white/30 text-[10px] font-bold">
+                PAD
+              </div>
+              <button
+                className="w-12 h-12 glass rounded-xl flex items-center justify-center text-xl font-bold bg-white/5 active:bg-white/20 active:scale-95 transition-all shadow-[0_0_15px_rgba(255,255,255,0.05)]"
+                onTouchStart={(e) => { e.preventDefault(); move(1, 0) }}
+                onClick={() => move(1, 0)}
+              >
+                ▶
+              </button>
+
+              <div />
+              <button
+                className="w-12 h-12 glass rounded-xl flex items-center justify-center text-xl font-bold bg-white/5 active:bg-white/20 active:scale-95 transition-all shadow-[0_0_15px_rgba(255,255,255,0.05)]"
+                onTouchStart={(e) => { e.preventDefault(); move(0, 1) }}
+                onClick={() => move(0, 1)}
+              >
+                ▼
+              </button>
+              <div />
+            </div>
           </div>
         </>
       )}

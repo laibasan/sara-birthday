@@ -44,37 +44,73 @@ export default function MangaChapter() {
   }
 
   return (
-    <section className="min-h-screen px-4 py-20 max-w-2xl mx-auto">
-      <motion.div key={panelIndex} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }}>
-        <div className="text-center mb-4">
-          <span className="text-xs text-teal-glow uppercase tracking-widest">Chapter {chapter.id}</span>
-          <h2 className="font-cinzel text-2xl text-gradient">{chapter.title}</h2>
-          <p className="text-white/50 text-sm">{chapter.subtitle}</p>
-        </div>
+    <section className="min-h-screen px-4 py-20 max-w-2xl mx-auto flex flex-col justify-center">
+      <div className="text-center mb-6">
+        <span className="text-xs text-teal-glow uppercase tracking-widest font-semibold">Chapter {chapter.id}</span>
+        <h2 className="font-cinzel text-3xl text-gradient mt-1">{chapter.title}</h2>
+        <p className="text-white/50 text-sm mt-1">{chapter.subtitle}</p>
+      </div>
 
-        {panel.image && (
-          <div className="manga-panel mb-4 aspect-video">
-            <img src={asset(panel.image.replace(/^\//, ''))} alt="" className="w-full h-full object-cover" loading="lazy" />
+      <div className="relative min-h-[420px] flex flex-col justify-between">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={panelIndex}
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.3 }}
+            className="flex-1 flex flex-col justify-between"
+          >
+            <div>
+              {panel.image && (
+                <div className="manga-panel mb-6 aspect-video overflow-hidden rounded-xl border-2 border-white/10 shadow-2xl">
+                  <img src={asset(panel.image.replace(/^\//, ''))} alt="" className="w-full h-full object-cover" loading="lazy" />
+                </div>
+              )}
+
+              <div className="mb-6 px-2">
+                {panel.speaker && (
+                  <p className="font-cinzel text-gold-glow text-sm mb-2 font-bold tracking-wider">{panel.speaker}</p>
+                )}
+                <div className="speech-bubble max-w-lg mx-auto shadow-lg">{panel.bubble}</div>
+              </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+
+        <div>
+          {/* Progress Dots */}
+          <div className="flex justify-center gap-2 mb-6">
+            {panels.map((_, idx) => (
+              <button
+                key={idx}
+                onClick={() => { playClick(); setPanelIndex(idx) }}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  idx === panelIndex ? 'w-6 bg-teal' : 'w-2 bg-white/20 hover:bg-white/40'
+                }`}
+                aria-label={`Go to panel ${idx + 1}`}
+              />
+            ))}
           </div>
-        )}
 
-        <div className="mb-6 px-2">
-          {panel.speaker && (
-            <p className="font-cinzel text-gold-glow text-sm mb-2">{panel.speaker}</p>
-          )}
-          <div className="speech-bubble max-w-lg mx-auto">{panel.bubble}</div>
+          <div className="flex items-center justify-between">
+            <Button
+              variant="ghost"
+              onClick={() => { playClick(); setPanelIndex((i) => Math.max(0, i - 1)) }}
+              disabled={panelIndex === 0}
+            >
+              ← Prev
+            </Button>
+            <span className="text-white/40 text-sm font-semibold">{panelIndex + 1} / {panels.length}</span>
+            <Button variant={isLast ? 'gold' : 'primary'} onClick={next}>
+              {isLast ? 'Complete Chapter ✓' : 'Next →'}
+            </Button>
+          </div>
         </div>
-
-        <div className="flex items-center justify-between">
-          <span className="text-white/40 text-sm">{panelIndex + 1} / {panels.length}</span>
-          <Button variant={isLast ? 'gold' : 'primary'} onClick={next}>
-            {isLast ? 'Complete Chapter ✓' : 'Next Panel →'}
-          </Button>
-        </div>
-      </motion.div>
+      </div>
 
       {chapter.id === 5 && !isBirthdayUnlocked() && (
-        <p className="text-center text-orange-glow mt-6 text-sm">
+        <p className="text-center text-orange-glow mt-8 text-sm animate-pulse">
           The final chapter unlocks on {getUnlockDateLabel()}.
         </p>
       )}

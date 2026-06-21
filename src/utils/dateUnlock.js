@@ -30,6 +30,5 @@ export function getCountdownParts() {
 
 /** Human-readable unlock date string */
 export function getUnlockDateLabel() {
-  const date = new Date(new Date().getFullYear(), BIRTHDAY_MONTH, BIRTHDAY_DAY)
-  return date.toLocaleDateString(undefined, { month: 'long', day: 'numeric' })
+  return 'June 27'
 }

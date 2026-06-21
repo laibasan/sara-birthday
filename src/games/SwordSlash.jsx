@@ -94,7 +94,13 @@ export default function SwordSlash({ onBack }) {
             <button key={d.id} className="absolute text-4xl sm:text-5xl animate-pulse cursor-crosshair active:scale-125 transition-transform" style={{ left: `${d.x}%`, top: `${d.y}%` }} onClick={(e) => hit(d, e)} aria-label="Demon">{d.emoji}</button>
           ))}
           {slashes.map((s) => (
-            <div key={s.id} className="absolute text-teal-glow text-4xl pointer-events-none animate-slash" style={{ left: s.x, top: s.y, transform: 'translate(-50%,-50%)' }}>✦</div>
+            <div
+              key={s.id}
+              className="absolute pointer-events-none"
+              style={{ left: s.x, top: s.y, transform: 'translate(-50%,-50%)' }}
+            >
+              <div className="text-teal-glow text-5xl animate-slash select-none">✦</div>
+            </div>
           ))}
         </div>
       )}

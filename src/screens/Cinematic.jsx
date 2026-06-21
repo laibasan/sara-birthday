@@ -38,14 +38,33 @@ export default function Cinematic() {
 
       <AnimatePresence>
         {slash && (
-          <motion.div
-            initial={{ scale: 0, rotate: -45, opacity: 1 }}
-            animate={{ scale: 3, rotate: 45, opacity: 0 }}
-            transition={{ duration: 0.6 }}
-            className="absolute inset-0 z-20 pointer-events-none flex items-center justify-center"
-          >
-            <div className="w-full h-1 bg-gradient-to-r from-transparent via-teal-glow to-transparent shadow-[0_0_40px_#2dd4bf]" />
-          </motion.div>
+          <>
+            {/* Water Breathing Slash */}
+            <motion.div
+              initial={{ scale: 0, rotate: -45, opacity: 1 }}
+              animate={{ scale: 3.5, rotate: 35, opacity: 0 }}
+              transition={{ duration: 0.6, ease: "easeOut" }}
+              className="absolute inset-0 z-20 pointer-events-none flex items-center justify-center"
+            >
+              <div className="w-full h-2 bg-gradient-to-r from-transparent via-teal-glow to-transparent shadow-[0_0_50px_#2dd4bf,0_0_100px_#06b6d4]" />
+            </motion.div>
+            {/* Flame Breathing Slash */}
+            <motion.div
+              initial={{ scale: 0, rotate: 135, opacity: 1 }}
+              animate={{ scale: 3.5, rotate: 55, opacity: 0 }}
+              transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
+              className="absolute inset-0 z-20 pointer-events-none flex items-center justify-center"
+            >
+              <div className="w-full h-2 bg-gradient-to-r from-transparent via-gold-glow to-transparent shadow-[0_0_50px_#eab308,0_0_100px_#f97316]" />
+            </motion.div>
+            {/* Screen Flash */}
+            <motion.div
+              initial={{ opacity: 0.8 }}
+              animate={{ opacity: 0 }}
+              transition={{ duration: 0.4 }}
+              className="absolute inset-0 bg-white z-30 pointer-events-none"
+            />
+          </>
         )}
       </AnimatePresence>
 

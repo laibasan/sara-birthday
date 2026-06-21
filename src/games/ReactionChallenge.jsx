@@ -89,7 +89,17 @@ export default function ReactionChallenge({ onBack }) {
 
       {playing && target && (
         <div className="relative w-full h-[50vh] min-h-[260px] rounded-2xl border border-gold/30 bg-black/30">
-          <button className="absolute w-16 h-16 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-gold animate-ping cursor-pointer flex items-center justify-center text-xl bg-gold/20" style={{ left: `${target.x}%`, top: `${target.y}%` }} onClick={onHit} aria-label="Target">⚡</button>
+          <button
+            className="absolute w-16 h-16 -translate-x-1/2 -translate-y-1/2 cursor-pointer flex items-center justify-center text-2xl select-none"
+            style={{ left: `${target.x}%`, top: `${target.y}%` }}
+            onClick={onHit}
+            aria-label="Target"
+          >
+            <div className="absolute inset-0 rounded-full border-2 border-gold animate-ping opacity-75" />
+            <div className="absolute inset-1 rounded-full border border-gold-glow bg-gold/20 flex items-center justify-center shadow-[0_0_15px_#fde68a]">
+              ⚡
+            </div>
+          </button>
         </div>
       )}
       {playing && !target && round < DIFF[diff]?.rounds && <p className="text-center text-white/40 mt-8 animate-pulse">Get ready...</p>}

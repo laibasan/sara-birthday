@@ -19,11 +19,17 @@ export default function SakuraPetals({ count = 20 }) {
       {petals.map((p) => (
         <span
           key={p.id}
-          className="absolute rounded-full opacity-70 animate-sakura"
+          className="absolute opacity-75 animate-sakura"
           style={{
-            left: `${p.left}%`, top: '-20px',
-            width: p.size, height: p.size, background: p.color,
-            animationDelay: `${p.delay}s`, animationDuration: `${p.duration}s`,
+            left: `${p.left}%`,
+            top: '-20px',
+            width: `${p.size}px`,
+            height: `${p.size * 1.4}px`,
+            background: p.color,
+            borderRadius: '100% 10% 100% 100% / 100% 10% 100% 100%',
+            transform: `rotate(${Math.random() * 360}deg)`,
+            animationDelay: `${p.delay}s`,
+            animationDuration: `${p.duration}s`,
           }}
         />
       ))}
