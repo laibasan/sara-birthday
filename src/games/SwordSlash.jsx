@@ -1,132 +1,100 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import GlowingButton from '../components/GlowingButton'
-import Confetti from '../components/Confetti'
+import Button from '../components/ui/Button'
+import Confetti from '../components/effects/Confetti'
 import { useGame } from '../context/GameContext'
+import { getGameRank } from '../utils/ranks'
 import { playSlash, playHit, playVictory, playClick } from '../utils/audio'
 
-const GAME_DURATION = 30
-const DEMON_EMOJIS = ['👹', '👺', '😈', '💀', '🦇']
+const DURATION = 30
+const DEMONS = ['👹', '👺', '😈', '💀', '🦇']
 
-/** Game 1: Click moving demons for points with slash effects */
 export default function SwordSlash({ onBack }) {
   const { completeGame } = useGame()
   const [demons, setDemons] = useState([])
   const [score, setScore] = useState(0)
-  const [timeLeft, setTimeLeft] = useState(GAME_DURATION)
+  const [timeLeft, setTimeLeft] = useState(DURATION)
   const [playing, setPlaying] = useState(false)
   const [slashes, setSlashes] = useState([])
   const [finished, setFinished] = useState(false)
-  const [showConfetti, setShowConfetti] = useState(false)
+  const [confetti, setConfetti] = useState(false)
   const idRef = useRef(0)
 
-  const spawnDemon = useCallback(() => {
+  const spawn = useCallback(() => {
     const id = ++idRef.current
-    const demon = {
-      id,
-      x: 10 + Math.random() * 80,
-      y: 15 + Math.random() * 65,
-      emoji: DEMON_EMOJIS[Math.floor(Math.random() * DEMON_EMOJIS.length)],
-      speed: 0.5 + Math.random() * 1.5,
-      dir: Math.random() > 0.5 ? 1 : -1,
-    }
-    setDemons((d) => [...d, demon])
-    setTimeout(() => {
-      setDemons((d) => d.filter((dm) => dm.id !== id))
-    }, 2000 + Math.random() * 1500)
+    setDemons((d) => [...d, { id, x: 10 + Math.random() * 80, y: 15 + Math.random() * 65, emoji: DEMONS[Math.floor(Math.random() * DEMONS.length)] }])
+    setTimeout(() => setDemons((d) => d.filter((x) => x.id !== id)), 2000 + Math.random() * 1500)
   }, [])
 
   useEffect(() => {
     if (!playing || timeLeft <= 0) return
-    const spawnInterval = setInterval(spawnDemon, 800)
-    return () => clearInterval(spawnInterval)
-  }, [playing, timeLeft, spawnDemon])
+    const s = setInterval(spawn, 800)
+    return () => clearInterval(s)
+  }, [playing, timeLeft, spawn])
 
   useEffect(() => {
     if (!playing || timeLeft <= 0) return
-    const timer = setInterval(() => setTimeLeft((t) => t - 1), 1000)
-    return () => clearInterval(timer)
+    const t = setInterval(() => setTimeLeft((x) => x - 1), 1000)
+    return () => clearInterval(t)
   }, [playing, timeLeft])
 
   useEffect(() => {
     if (playing && timeLeft <= 0) {
-      setPlaying(false)
-      setFinished(true)
-      if (score >= 100) {
-        setShowConfetti(true)
-        playVictory()
-      }
+      setPlaying(false); setFinished(true)
+      if (score >= 100) { setConfetti(true); playVictory() }
       completeGame('sword-slash', score)
     }
   }, [playing, timeLeft, score, completeGame])
 
-  const handleHit = (demon, e) => {
-    playSlash()
-    playHit()
+  const hit = (d, e) => {
+    playSlash(); playHit()
     const rect = e.currentTarget.parentElement.getBoundingClientRect()
-    const slashId = Date.now()
-    setSlashes((s) => [...s, { id: slashId, x: e.clientX - rect.left, y: e.clientY - rect.top }])
-    setTimeout(() => setSlashes((s) => s.filter((sl) => sl.id !== slashId)), 400)
-    setDemons((d) => d.filter((dm) => dm.id !== demon.id))
+    const sid = Date.now()
+    setSlashes((s) => [...s, { id: sid, x: e.clientX - rect.left, y: e.clientY - rect.top }])
+    setTimeout(() => setSlashes((s) => s.filter((x) => x.id !== sid)), 400)
+    setDemons((ds) => ds.filter((x) => x.id !== d.id))
     setScore((s) => s + 10)
   }
 
-  const startGame = () => {
-    playClick()
-    setScore(0)
-    setTimeLeft(GAME_DURATION)
-    setDemons([])
-    setFinished(false)
-    setPlaying(true)
-  }
+  const start = () => { playClick(); setScore(0); setTimeLeft(DURATION); setDemons([]); setFinished(false); setPlaying(true) }
+  const rank = getGameRank(score, 100)
 
   return (
-    <div className="game-screen sword-slash-game">
-      <Confetti active={showConfetti} onDone={() => setShowConfetti(false)} />
+    <div className="min-h-screen px-4 py-20 max-w-2xl mx-auto">
+      <Confetti active={confetti} onDone={() => setConfetti(false)} />
+      <h2 className="font-cinzel text-2xl text-gradient text-center mb-4">⚔️ Sword Slash Trial</h2>
 
-      <div className="game-header">
-        <h2 className="cinzel">⚔️ Sword Slash</h2>
-        <div className="game-stats">
-          <span>Score: <strong>{score}</strong></span>
-          <span>Time: <strong>{timeLeft}s</strong></span>
+      {playing && (
+        <div className="flex justify-center gap-6 text-sm text-white/60 mb-4">
+          <span>Score: <strong className="text-gold-glow">{score}</strong></span>
+          <span>Time: <strong className="text-gold-glow">{timeLeft}s</strong></span>
         </div>
-      </div>
+      )}
 
       {!playing && !finished && (
-        <div className="game-intro">
-          <p>Click the demons before they disappear! Each hit = 10 points.</p>
-          <p className="text-gold">Reach 100 points to complete the trial.</p>
-          <GlowingButton onClick={startGame} variant="crimson">Draw Your Blade!</GlowingButton>
+        <div className="glass p-6 text-center mb-6">
+          <p className="text-white/70 mb-4">Tap the demons before they vanish! 10 pts each. Need 100+ to pass.</p>
+          <Button variant="crimson" onClick={start}>Draw Your Blade!</Button>
         </div>
       )}
 
       {finished && (
-        <div className="game-result">
-          <h3>{score >= 100 ? '🎉 Trial Complete!' : 'Keep Training!'}</h3>
-          <p>Final Score: {score} points</p>
-          <div className="game-result-actions">
-            <GlowingButton onClick={startGame} variant="primary">Try Again</GlowingButton>
-            <GlowingButton onClick={() => { playClick(); onBack() }} variant="secondary">Back to Hub</GlowingButton>
+        <div className="glass-strong p-6 text-center mb-6">
+          <h3 className="font-cinzel text-gold-glow text-xl mb-2">{score >= 100 ? '🎉 Trial Complete!' : 'Keep Training!'}</h3>
+          <p className="text-white/60 mb-1">Score: {score} · {rank.icon} {rank.label}</p>
+          <div className="flex gap-3 justify-center mt-4 flex-wrap">
+            <Button onClick={start}>Try Again</Button>
+            <Button variant="ghost" onClick={() => { playClick(); onBack() }}>Back</Button>
           </div>
         </div>
       )}
 
       {playing && (
-        <div className="slash-arena">
+        <div className="relative w-full h-[55vh] min-h-[280px] rounded-2xl border border-crimson/30 bg-black/30 overflow-hidden touch-none">
           {demons.map((d) => (
-            <button
-              key={d.id}
-              className="demon-target"
-              style={{ left: `${d.x}%`, top: `${d.y}%` }}
-              onClick={(e) => handleHit(d, e)}
-              aria-label="Demon target"
-            >
-              {d.emoji}
-            </button>
+            <button key={d.id} className="absolute text-4xl sm:text-5xl animate-pulse cursor-crosshair active:scale-125 transition-transform" style={{ left: `${d.x}%`, top: `${d.y}%` }} onClick={(e) => hit(d, e)} aria-label="Demon">{d.emoji}</button>
           ))}
           {slashes.map((s) => (
-            <div key={s.id} className="slash-effect" style={{ left: s.x, top: s.y }}>
-              ✦
-            </div>
+            <div key={s.id} className="absolute text-teal-glow text-4xl pointer-events-none animate-slash" style={{ left: s.x, top: s.y, transform: 'translate(-50%,-50%)' }}>✦</div>
           ))}
         </div>
       )}

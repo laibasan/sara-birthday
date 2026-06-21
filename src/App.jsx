@@ -1,22 +1,24 @@
+import './App.css'
 import { useGame } from './context/GameContext'
-import SakuraPetals from './components/SakuraPetals'
-import Particles from './components/Particles'
-import MusicToggle from './components/MusicToggle'
-import Welcome from './screens/Welcome'
-import Story from './screens/Story'
-import GameHub from './screens/GameHub'
+import SakuraPetals from './components/effects/SakuraPetals'
+import Particles from './components/effects/Particles'
+import Lanterns from './components/effects/Lanterns'
+import MusicControl from './components/ui/MusicControl'
+import Nav from './components/ui/Nav'
+import Cinematic from './screens/Cinematic'
+import StoryMode from './screens/StoryMode'
+import Hub from './screens/Hub'
+import MangaChapter from './screens/MangaChapter'
 import ProgressDashboard from './screens/ProgressDashboard'
-import WishesLocked from './screens/WishesLocked'
+import BirthdayChamber from './screens/BirthdayChamber'
 import Celebration from './screens/Celebration'
 import SwordSlash from './games/SwordSlash'
 import MemoryCards from './games/MemoryCards'
 import ReactionChallenge from './games/ReactionChallenge'
 import BreathingQuiz from './games/BreathingQuiz'
 import MazeCollect from './games/MazeCollect'
-import { playClick } from './utils/audio'
-import './App.css'
 
-const GAME_COMPONENTS = {
+const GAMES = {
   'sword-slash': SwordSlash,
   'memory-cards': MemoryCards,
   reaction: ReactionChallenge,
@@ -24,58 +26,35 @@ const GAME_COMPONENTS = {
   'maze-collect': MazeCollect,
 }
 
-/** Main app shell — routes between screens */
+/** Main application shell */
 export default function App() {
-  const { currentScreen, activeGame, navigate, progress, resetAll } = useGame()
-
-  const handleBackToHub = () => {
-    playClick()
-    navigate('hub')
-  }
-
-  const ActiveGame = activeGame ? GAME_COMPONENTS[activeGame] : null
+  const { screen, activeGame, navigate } = useGame()
+  const ActiveGame = activeGame ? GAMES[activeGame] : null
+  const hideNav = screen === 'cinematic' || screen === 'celebration'
 
   return (
-    <div className="app">
-      {/* Layered visual effects */}
-      <div className="animated-bg" aria-hidden="true" />
-      <Particles density={50} />
-      <SakuraPetals count={20} />
+    <div className="relative min-h-screen">
+      {/* Animated background layers */}
+      <div className="fixed inset-0 z-0 bg-gradient-to-br from-night via-[#0f172a] to-[#1a0a2e] animate-[bg-shift_20s_ease_infinite] bg-[length:400%_400%]" />
+      <Particles count={45} />
+      <SakuraPetals count={18} />
+      <Lanterns />
 
-      {/* Persistent UI chrome */}
-      <MusicToggle />
+      <MusicControl />
+      {!hideNav && <Nav />}
 
-      {currentScreen !== 'welcome' && currentScreen !== 'celebration' && (
-        <nav className="top-nav">
-          <button className="nav-btn" onClick={() => { playClick(); navigate('hub') }} title="Trial Hub">
-            🏯 Hub
-          </button>
-          <button className="nav-btn" onClick={() => { playClick(); navigate('progress') }} title="Progress">
-            📊 Progress
-          </button>
-          {progress.totalScore > 0 && (
-            <span className="nav-score">⚔️ {progress.totalScore}</span>
-          )}
-        </nav>
-      )}
-
-      {/* Screen router */}
-      <main className="main-content">
-        {currentScreen === 'welcome' && <Welcome />}
-        {currentScreen === 'story' && <Story />}
-        {currentScreen === 'hub' && <GameHub />}
-        {currentScreen === 'progress' && <ProgressDashboard />}
-        {currentScreen === 'wishes-locked' && <WishesLocked />}
-        {currentScreen === 'celebration' && <Celebration />}
-        {currentScreen === 'game' && ActiveGame && <ActiveGame onBack={handleBackToHub} />}
+      <main className="relative z-10">
+        {screen === 'cinematic' && <Cinematic />}
+        {screen === 'story' && <StoryMode />}
+        {screen === 'hub' && <Hub />}
+        {screen === 'manga' && <MangaChapter />}
+        {screen === 'progress' && <ProgressDashboard />}
+        {screen === 'chamber' && <BirthdayChamber />}
+        {screen === 'celebration' && <Celebration />}
+        {screen === 'game' && ActiveGame && (
+          <ActiveGame onBack={() => navigate('hub')} />
+        )}
       </main>
-
-      {/* Dev reset — small footer link */}
-      {progress.completedGames.length > 0 && currentScreen === 'hub' && (
-        <button className="reset-btn" onClick={() => { if (confirm('Reset all progress?')) resetAll() }}>
-          Reset Progress
-        </button>
-      )}
     </div>
   )
 }

@@ -1,46 +1,45 @@
-# Happy Birthday — Demon Slayer Trials ⚔️
+# Happy Birthday Sara — Demon Slayer Trials ⚔️
 
-A magical, anime-inspired birthday adventure website. Complete five trials to unlock special birthday wishes!
+Premium interactive birthday adventure: manga chapters, mini-games, June 27 unlock, and celebration.
+
+**Live site:** https://laibasan.github.io/sara-birthday/
 
 ## Features
 
-- **Welcome & Story** — Dramatic landing page with sakura petals, particles, and breathing animations
-- **5 Mini-Games:**
-  - ⚔️ Sword Slash — Click moving demons
-  - 🃏 Memory Cards — Match Demon Slayer characters
-  - ⚡ Reaction Challenge — Three difficulty levels
-  - 🌊 Breathing Quiz — Anime trivia
-  - 🏯 Spirit Maze — Keyboard-controlled collection game
-- **Progress System** — Scores saved to localStorage
-- **Birthday Wishes** — Unlocked after completing all trials
-- **Audio** — Procedural background music and sound effects (no external files needed)
-- **Fully Responsive** — Mobile, tablet, and desktop
+- **Opening cinematic** with sword slash animation
+- **5 Manga chapters** with panels and speech bubbles
+- **5 Mini-games** with C / B / A / Hashira ranks
+- **June 27 birthday lock** — wishes unlock on local date
+- **Countdown timer** to the final chapter
+- **PWA** — installable on mobile
+- **4 music themes** — intro, training, battle, celebration
+- **Dark mode**, sakura petals, lanterns, fireworks
+- **Progress saved** in localStorage
 
 ## Customize
 
-Edit `src/constants/games.js` to change:
-- `FRIEND_NAME` — Your friend's name
-- `BIRTHDAY_WISHES` — Personal birthday messages
+Edit `src/constants/index.js`:
+- `FRIEND_NAME`
+- `BIRTHDAY_DAY` / `BIRTHDAY_MONTH`
+- `BIRTHDAY_WISHES`
 
-## Run Locally
+## Develop
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:5173
+## Deploy
 
-## Build for Production
+Push to `main` — GitHub Actions deploys to Pages automatically.
 
 ```bash
-npm run build
-npm run preview
+git add .
+git commit -m "Update site"
+git push
 ```
 
-## Tech Stack
+## Stack
 
-- React 18 + Vite
-- CSS animations (no external animation libraries)
-- Web Audio API for sound
-- localStorage for progress persistence
+React 18 · Vite 6 · Tailwind CSS · Framer Motion · PWA

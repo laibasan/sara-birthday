@@ -1,148 +1,128 @@
-// Procedural audio using Web Audio API — no external files needed
+// Procedural multi-theme audio — royalty-free Web Audio API
 
-let audioCtx = null
+let ctx = null
 let musicNodes = null
 let musicPlaying = false
+let currentTheme = null
 
 function getCtx() {
-  if (!audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)()
-  }
-  return audioCtx
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)()
+  return ctx
 }
 
-/** Resume audio context after user gesture */
 export function initAudio() {
-  const ctx = getCtx()
-  if (ctx.state === 'suspended') ctx.resume()
+  const c = getCtx()
+  if (c.state === 'suspended') c.resume()
 }
 
-/** Short click / button sound */
+function tone(c, freq, type, start, dur, vol = 0.15) {
+  const osc = c.createOscillator()
+  const gain = c.createGain()
+  osc.type = type
+  osc.frequency.value = freq
+  gain.gain.setValueAtTime(0, start)
+  gain.gain.linearRampToValueAtTime(vol, start + 0.05)
+  gain.gain.exponentialRampToValueAtTime(0.001, start + dur)
+  osc.connect(gain)
+  gain.connect(c.destination)
+  osc.start(start)
+  osc.stop(start + dur)
+}
+
 export function playClick() {
-  const ctx = getCtx()
-  const osc = ctx.createOscillator()
-  const gain = ctx.createGain()
-  osc.connect(gain)
-  gain.connect(ctx.destination)
-  osc.frequency.setValueAtTime(800, ctx.currentTime)
-  osc.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.08)
-  gain.gain.setValueAtTime(0.15, ctx.currentTime)
-  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1)
-  osc.start(ctx.currentTime)
-  osc.stop(ctx.currentTime + 0.1)
+  const c = getCtx()
+  tone(c, 880, 'sine', c.currentTime, 0.08, 0.12)
 }
 
-/** Sword slash swoosh */
 export function playSlash() {
-  const ctx = getCtx()
-  const bufferSize = ctx.sampleRate * 0.15
-  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate)
-  const data = buffer.getChannelData(0)
-  for (let i = 0; i < bufferSize; i++) {
-    data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize)
-  }
-  const source = ctx.createBufferSource()
-  source.buffer = buffer
-  const filter = ctx.createBiquadFilter()
-  filter.type = 'bandpass'
-  filter.frequency.value = 2000
-  const gain = ctx.createGain()
-  gain.gain.setValueAtTime(0.3, ctx.currentTime)
-  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15)
-  source.connect(filter)
-  filter.connect(gain)
-  gain.connect(ctx.destination)
-  source.start()
+  const c = getCtx()
+  const len = c.sampleRate * 0.12
+  const buf = c.createBuffer(1, len, c.sampleRate)
+  const d = buf.getChannelData(0)
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len)
+  const src = c.createBufferSource()
+  src.buffer = buf
+  const f = c.createBiquadFilter()
+  f.type = 'bandpass'
+  f.frequency.value = 2200
+  const g = c.createGain()
+  g.gain.value = 0.25
+  src.connect(f)
+  f.connect(g)
+  g.connect(c.destination)
+  src.start()
 }
 
-/** Victory fanfare */
-export function playVictory() {
-  const ctx = getCtx()
-  const notes = [523, 659, 784, 1047]
-  notes.forEach((freq, i) => {
-    const osc = ctx.createOscillator()
-    const gain = ctx.createGain()
-    osc.connect(gain)
-    gain.connect(ctx.destination)
-    osc.type = 'triangle'
-    osc.frequency.value = freq
-    const t = ctx.currentTime + i * 0.15
-    gain.gain.setValueAtTime(0, t)
-    gain.gain.linearRampToValueAtTime(0.2, t + 0.05)
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4)
-    osc.start(t)
-    osc.stop(t + 0.4)
-  })
-}
-
-/** Hit / success ding */
 export function playHit() {
-  const ctx = getCtx()
-  const osc = ctx.createOscillator()
-  const gain = ctx.createGain()
-  osc.connect(gain)
-  gain.connect(ctx.destination)
-  osc.type = 'sine'
-  osc.frequency.setValueAtTime(1200, ctx.currentTime)
-  osc.frequency.exponentialRampToValueAtTime(1800, ctx.currentTime + 0.05)
-  gain.gain.setValueAtTime(0.2, ctx.currentTime)
-  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15)
-  osc.start(ctx.currentTime)
-  osc.stop(ctx.currentTime + 0.15)
+  const c = getCtx()
+  tone(c, 1200, 'sine', c.currentTime, 0.12, 0.18)
+  tone(c, 1600, 'triangle', c.currentTime + 0.05, 0.1, 0.1)
 }
 
-/** Error / miss sound */
 export function playMiss() {
-  const ctx = getCtx()
-  const osc = ctx.createOscillator()
-  const gain = ctx.createGain()
-  osc.connect(gain)
-  gain.connect(ctx.destination)
-  osc.type = 'sawtooth'
-  osc.frequency.setValueAtTime(200, ctx.currentTime)
-  osc.frequency.exponentialRampToValueAtTime(80, ctx.currentTime + 0.2)
-  gain.gain.setValueAtTime(0.15, ctx.currentTime)
-  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2)
-  osc.start(ctx.currentTime)
-  osc.stop(ctx.currentTime + 0.2)
+  const c = getCtx()
+  tone(c, 180, 'sawtooth', c.currentTime, 0.2, 0.12)
 }
 
-/** Ambient background music — ethereal pads */
-export function toggleMusic(on) {
-  const ctx = getCtx()
-  if (on && !musicPlaying) {
-    musicNodes = []
-    const freqs = [220, 277, 330, 415]
-    freqs.forEach((freq, i) => {
-      const osc = ctx.createOscillator()
-      const gain = ctx.createGain()
-      const lfo = ctx.createOscillator()
-      const lfoGain = ctx.createGain()
-      lfo.frequency.value = 0.1 + i * 0.05
-      lfoGain.gain.value = 8
-      lfo.connect(lfoGain)
-      lfoGain.connect(osc.frequency)
-      osc.type = 'sine'
-      osc.frequency.value = freq
-      gain.gain.value = 0.03
-      osc.connect(gain)
-      gain.connect(ctx.destination)
-      osc.start()
-      lfo.start()
-      musicNodes.push({ osc, gain, lfo })
-    })
-    musicPlaying = true
-  } else if (!on && musicPlaying) {
-    musicNodes?.forEach(({ osc, lfo }) => {
-      osc.stop()
-      lfo.stop()
-    })
-    musicNodes = null
-    musicPlaying = false
+export function playVictory() {
+  const c = getCtx()
+  const t = c.currentTime
+  ;[523, 659, 784, 1047].forEach((f, i) => tone(c, f, 'triangle', t + i * 0.12, 0.4, 0.18))
+}
+
+const THEMES = {
+  intro: { freqs: [220, 277, 330], speed: 0.08, vol: 0.025 },
+  training: { freqs: [196, 247, 294, 370], speed: 0.12, vol: 0.03 },
+  battle: { freqs: [165, 220, 277], speed: 0.18, vol: 0.035 },
+  celebration: { freqs: [262, 330, 392, 523], speed: 0.1, vol: 0.03 },
+}
+
+function startTheme(theme) {
+  stopMusic()
+  const c = getCtx()
+  const cfg = THEMES[theme] || THEMES.intro
+  musicNodes = cfg.freqs.map((freq, i) => {
+    const osc = c.createOscillator()
+    const gain = c.createGain()
+    const lfo = c.createOscillator()
+    const lfoG = c.createGain()
+    lfo.frequency.value = cfg.speed + i * 0.04
+    lfoG.gain.value = 6 + i * 2
+    lfo.connect(lfoG)
+    lfoG.connect(osc.frequency)
+    osc.type = theme === 'battle' ? 'triangle' : 'sine'
+    osc.frequency.value = freq
+    gain.gain.value = cfg.vol
+    osc.connect(gain)
+    gain.connect(c.destination)
+    osc.start()
+    lfo.start()
+    return { osc, lfo }
+  })
+  musicPlaying = true
+  currentTheme = theme
+}
+
+export function stopMusic() {
+  musicNodes?.forEach(({ osc, lfo }) => { try { osc.stop(); lfo.stop() } catch { /* */ } })
+  musicNodes = null
+  musicPlaying = false
+  currentTheme = null
+}
+
+export function toggleMusic(on, theme = 'intro') {
+  if (on) {
+    if (musicPlaying && currentTheme === theme) return true
+    startTheme(theme)
+  } else {
+    stopMusic()
   }
   return musicPlaying
 }
 
-export function isMusicPlaying() {
-  return musicPlaying
+export function setMusicTheme(theme) {
+  if (musicPlaying) startTheme(theme)
+  return theme
 }
+
+export function isMusicPlaying() { return musicPlaying }

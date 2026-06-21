@@ -1,19 +1,19 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import GlowingButton from '../components/GlowingButton'
-import Confetti from '../components/Confetti'
+import Button from '../components/ui/Button'
+import Confetti from '../components/effects/Confetti'
 import { useGame } from '../context/GameContext'
+import { getGameRank } from '../utils/ranks'
 import { playHit, playMiss, playVictory, playClick } from '../utils/audio'
 
-const DIFFICULTIES = {
-  easy: { label: 'Water Breathing', rounds: 8, lifetime: 1500, points: 10 },
-  medium: { label: 'Thunder Breathing', rounds: 12, lifetime: 1000, points: 15 },
-  hard: { label: 'Sun Breathing', rounds: 16, lifetime: 700, points: 20 },
+const DIFF = {
+  easy: { label: 'Water Breathing', rounds: 8, ms: 1500, pts: 10 },
+  medium: { label: 'Thunder Breathing', rounds: 12, ms: 1000, pts: 15 },
+  hard: { label: 'Sun Breathing', rounds: 16, ms: 700, pts: 20 },
 }
 
-/** Game 3: Click targets before they disappear */
 export default function ReactionChallenge({ onBack }) {
   const { completeGame } = useGame()
-  const [difficulty, setDifficulty] = useState(null)
+  const [diff, setDiff] = useState(null)
   const [playing, setPlaying] = useState(false)
   const [finished, setFinished] = useState(false)
   const [score, setScore] = useState(0)
@@ -21,136 +21,78 @@ export default function ReactionChallenge({ onBack }) {
   const [target, setTarget] = useState(null)
   const [hits, setHits] = useState(0)
   const [misses, setMisses] = useState(0)
-  const [showConfetti, setShowConfetti] = useState(false)
-  const timeoutRef = useRef(null)
+  const [confetti, setConfetti] = useState(false)
+  const toRef = useRef(null)
 
-  const clearTargetTimeout = () => {
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current)
-      timeoutRef.current = null
-    }
-  }
+  const clearTo = () => { if (toRef.current) { clearTimeout(toRef.current); toRef.current = null } }
 
-  const spawnTarget = useCallback(() => {
-    clearTargetTimeout()
-    setTarget({
-      x: 15 + Math.random() * 70,
-      y: 20 + Math.random() * 60,
-      id: Date.now(),
-    })
-    const config = DIFFICULTIES[difficulty]
-    timeoutRef.current = setTimeout(() => {
-      playMiss()
-      setMisses((m) => m + 1)
-      setTarget(null)
-      setRound((r) => r + 1)
-    }, config.lifetime)
-  }, [difficulty])
+  const spawn = useCallback(() => {
+    clearTo()
+    setTarget({ x: 15 + Math.random() * 70, y: 20 + Math.random() * 55 })
+    toRef.current = setTimeout(() => { playMiss(); setMisses((m) => m + 1); setTarget(null); setRound((r) => r + 1) }, DIFF[diff].ms)
+  }, [diff])
 
   useEffect(() => {
-    if (!playing || !difficulty) return
-    const config = DIFFICULTIES[difficulty]
-    if (round >= config.rounds) {
-      clearTargetTimeout()
-      setPlaying(false)
-      setFinished(true)
-      const finalScore = hits * config.points
-      setScore(finalScore)
-      if (finalScore >= 60) {
-        setShowConfetti(true)
-        playVictory()
-      }
-      completeGame('reaction', finalScore)
+    if (!playing || !diff) return
+    const cfg = DIFF[diff]
+    if (round >= cfg.rounds) {
+      clearTo(); setPlaying(false); setFinished(true)
+      const final = hits * cfg.pts
+      setScore(final)
+      if (final >= 60) { setConfetti(true); playVictory() }
+      completeGame('reaction', final)
       return
     }
-    if (!target) {
-      const delay = setTimeout(spawnTarget, 500 + Math.random() * 500)
-      return () => clearTimeout(delay)
-    }
-  }, [playing, difficulty, round, target, hits, spawnTarget, completeGame])
+    if (!target) { const d = setTimeout(spawn, 400 + Math.random() * 400); return () => clearTimeout(d) }
+  }, [playing, diff, round, target, hits, spawn, completeGame])
 
-  useEffect(() => () => clearTargetTimeout(), [])
+  useEffect(() => () => clearTo(), [])
 
-  const handleHit = () => {
-    clearTargetTimeout()
-    playHit()
-    const config = DIFFICULTIES[difficulty]
-    setHits((h) => h + 1)
-    setScore((s) => s + config.points)
-    setTarget(null)
-    setRound((r) => r + 1)
+  const onHit = () => {
+    clearTo(); playHit()
+    setHits((h) => h + 1); setScore((s) => s + DIFF[diff].pts); setTarget(null); setRound((r) => r + 1)
   }
 
-  const startGame = (diff) => {
-    playClick()
-    setDifficulty(diff)
-    setScore(0)
-    setRound(0)
-    setHits(0)
-    setMisses(0)
-    setTarget(null)
-    setFinished(false)
-    setPlaying(true)
-  }
+  const start = (d) => { playClick(); setDiff(d); setScore(0); setRound(0); setHits(0); setMisses(0); setTarget(null); setFinished(false); setPlaying(true) }
+  const rank = getGameRank(score, 60)
 
   return (
-    <div className="game-screen reaction-game">
-      <Confetti active={showConfetti} onDone={() => setShowConfetti(false)} />
+    <div className="min-h-screen px-4 py-20 max-w-2xl mx-auto">
+      <Confetti active={confetti} onDone={() => setConfetti(false)} />
+      <h2 className="font-cinzel text-2xl text-gradient text-center mb-4">⚡ Reaction Training</h2>
 
-      <div className="game-header">
-        <h2 className="cinzel">⚡ Reaction Challenge</h2>
-        {playing && difficulty && (
-          <div className="game-stats">
-            <span>Round: <strong>{round + 1}/{DIFFICULTIES[difficulty].rounds}</strong></span>
-            <span>Hits: <strong>{hits}</strong></span>
-            <span>Score: <strong>{score}</strong></span>
-          </div>
-        )}
-      </div>
+      {playing && diff && (
+        <p className="text-center text-sm text-white/50 mb-4">Round {round + 1}/{DIFF[diff].rounds} · Hits {hits} · Score {score}</p>
+      )}
 
       {!playing && !finished && (
-        <div className="game-intro">
-          <p>Click the glowing targets before they vanish!</p>
-          <p className="text-gold">Choose your breathing style:</p>
-          <div className="difficulty-buttons">
-            {Object.entries(DIFFICULTIES).map(([key, cfg]) => (
-              <GlowingButton key={key} onClick={() => startGame(key)} variant={key === 'hard' ? 'crimson' : key === 'medium' ? 'gold' : 'teal'}>
-                {cfg.label}
-                <small>{cfg.rounds} rounds · {cfg.lifetime}ms</small>
-              </GlowingButton>
-            ))}
-          </div>
+        <div className="glass p-6 text-center space-y-3">
+          <p className="text-white/70 mb-2">Tap targets before they vanish!</p>
+          {Object.entries(DIFF).map(([k, c]) => (
+            <Button key={k} variant={k === 'hard' ? 'crimson' : k === 'medium' ? 'gold' : 'primary'} onClick={() => start(k)} className="w-full">
+              {c.label} — {c.rounds} rounds
+            </Button>
+          ))}
         </div>
       )}
 
       {finished && (
-        <div className="game-result">
-          <h3>{score >= 60 ? '🎉 Lightning Reflexes!' : 'Keep Practicing!'}</h3>
-          <p>Hits: {hits} | Misses: {misses} | Score: {score}</p>
-          <div className="game-result-actions">
-            <GlowingButton onClick={() => { setFinished(false); setDifficulty(null) }} variant="primary">Try Again</GlowingButton>
-            <GlowingButton onClick={() => { playClick(); onBack() }} variant="secondary">Back to Hub</GlowingButton>
+        <div className="glass-strong p-6 text-center mb-6">
+          <h3 className="font-cinzel text-gold-glow mb-2">{score >= 60 ? '⚡ Lightning Reflexes!' : 'Keep Practicing!'}</h3>
+          <p className="text-white/60 mb-1">Hits {hits} · Misses {misses} · {rank.icon} {rank.label}</p>
+          <div className="flex gap-3 justify-center mt-4 flex-wrap">
+            <Button onClick={() => { setFinished(false); setDiff(null) }}>Try Again</Button>
+            <Button variant="ghost" onClick={() => { playClick(); onBack() }}>Back</Button>
           </div>
         </div>
       )}
 
       {playing && target && (
-        <div className="reaction-arena">
-          <button
-            className="reaction-target"
-            style={{ left: `${target.x}%`, top: `${target.y}%` }}
-            onClick={handleHit}
-            aria-label="Reaction target"
-          >
-            <span className="target-ring" />
-            <span className="target-core">⚡</span>
-          </button>
+        <div className="relative w-full h-[50vh] min-h-[260px] rounded-2xl border border-gold/30 bg-black/30">
+          <button className="absolute w-16 h-16 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-gold animate-ping cursor-pointer flex items-center justify-center text-xl bg-gold/20" style={{ left: `${target.x}%`, top: `${target.y}%` }} onClick={onHit} aria-label="Target">⚡</button>
         </div>
       )}
-
-      {playing && !target && round < DIFFICULTIES[difficulty]?.rounds && (
-        <div className="reaction-wait">Get ready...</div>
-      )}
+      {playing && !target && round < DIFF[diff]?.rounds && <p className="text-center text-white/40 mt-8 animate-pulse">Get ready...</p>}
     </div>
   )
 }
